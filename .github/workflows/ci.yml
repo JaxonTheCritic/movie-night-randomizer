@@ -1,0 +1,87 @@
+name: Movie Night CI/CD
+
+on:
+  push:
+    branches: [ main ]
+
+  workflow_dispatch:
+
+env:
+  JAVA_VERSION: '17'
+
+defaults:
+  run:
+    working-directory: movie_night_randomizer
+
+jobs:
+
+  build:
+    name: 1. Build (compile)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Compile main and test sources
+        run: mvn -B --no-transfer-progress test-compile
+
+
+  test:
+    name: 2. Test (JUnit 5)
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Run unit tests
+        run: mvn -B --no-transfer-progress test
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: movie_night_randomizer/target/surefire-reports/
+
+
+  package:
+    name: 3. Package (jar)
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Build executable jar
+        run: mvn -B --no-transfer-progress package -DskipTests
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: movie-night-jar
+          path: movie_night_randomizer/target/movie-night.jar
