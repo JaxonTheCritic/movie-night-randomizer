@@ -9,10 +9,6 @@ on:
 env:
   JAVA_VERSION: '17'
 
-defaults:
-  run:
-    working-directory: movie_night_randomizer
-
 jobs:
 
   build:
@@ -58,7 +54,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: movie_night_randomizer/target/surefire-reports/
+          path: target/surefire-reports/
 
 
   package:
@@ -84,4 +80,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: movie-night-jar
-          path: movie_night_randomizer/target/movie-night.jar
+          path: target/movie-night.jar
